@@ -1,12 +1,14 @@
 "use client"
 
 import { useState } from "react"
-import { Sparkles } from "lucide-react"
+import { Sparkles, Search } from "lucide-react"
 import { HospitalList } from "@/components/hospital-list"
 import { SettingsDialog } from "@/components/settings-dialog"
+import { Input } from "@/components/ui/input"
 
 export default function Home() {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false)
+  const [specialtySearch, setSpecialtySearch] = useState("")
 
   return (
     <div className="min-h-screen bg-background">
@@ -56,8 +58,20 @@ export default function Home() {
           <p className="mt-2 text-pretty text-muted-foreground">
             Select a hospital to view available doctors and book your appointment
           </p>
+          <div className="mt-6 max-w-md">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                type="text"
+                placeholder="Search by specialty (e.g., Cardiology, Neurology...)"
+                value={specialtySearch}
+                onChange={(e) => setSpecialtySearch(e.target.value)}
+                className="pl-10"
+              />
+            </div>
+          </div>
         </div>
-        <HospitalList />
+        <HospitalList specialtyFilter={specialtySearch} />
       </main>
       <SettingsDialog open={isSettingsOpen} onOpenChange={setIsSettingsOpen} />
     </div>

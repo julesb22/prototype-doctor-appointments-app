@@ -53,7 +53,7 @@ const mockHospitals: Hospital[] = [
   },
 ]
 
-export function HospitalList() {
+export function HospitalList({ specialtyFilter = "" }: { specialtyFilter?: string }) {
   const [selectedHospital, setSelectedHospital] = useState<Hospital | null>(null)
 
   if (selectedHospital) {
@@ -68,14 +68,27 @@ export function HospitalList() {
           </svg>
           Back to hospitals
         </button>
-        <DoctorList hospital={selectedHospital} />
+        <DoctorList hospital={selectedHospital} specialtyFilter={specialtyFilter} />
       </div>
     )
   }
 
+  const filteredHospitals = specialtyFilter
+    ? mockHospitals.filter((hospital) =>
+        hospital.specialties.some((specialty) =>
+          specialty.toLowerCase().includes(specialtyFilter.toLowerCase())
+        )
+      )
+    : mockHospitals
+
   return (
     <div className="grid gap-6 md:grid-cols-2">
-      {mockHospitals.map((hospital) => (
+      {filteredHospitals.length === 0 ? (
+        <div className="col-span-2 py-12 text-center">
+          <p className="text-muted-foreground">No hospitals found matching "{specialtyFilter}"</p>
+        </div>
+      ) : (
+        filteredHospitals.map((hospital) => (
         <Card
           key={hospital.id}
           className="cursor-pointer transition-all hover:border-primary hover:shadow-md"
@@ -122,7 +135,8 @@ export function HospitalList() {
             </div>
           </CardContent>
         </Card>
-      ))}
+        ))
+      )}
     </div>
   )
 }
