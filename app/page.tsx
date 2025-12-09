@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { Sparkles } from "lucide-react"
 import { HospitalList } from "@/components/hospital-list"
 import { SettingsDialog } from "@/components/settings-dialog"
 
@@ -9,6 +10,15 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-background">
+      {/* BLACKFRIDAY Banner */}
+      <div className="bg-gradient-to-r from-black via-gray-900 to-black text-white py-3 px-4 text-center relative overflow-hidden">
+        <div className="container mx-auto flex items-center justify-center gap-3 flex-wrap">
+          <Sparkles className="h-5 w-5 text-yellow-400 animate-pulse" />
+          <span className="text-xl font-bold tracking-wider uppercase">BLACKFRIDAY</span>
+          <span className="text-base font-bold bg-red-600 px-4 py-1.5 rounded-md shadow-lg animate-pulse">-50%</span>
+          <span className="text-sm font-medium">sur toutes les consultations</span>
+        </div>
+      </div>
       <header className="border-b bg-card">
         <div className="container mx-auto flex items-center justify-between px-4 py-4">
           <div className="flex items-center gap-2">
