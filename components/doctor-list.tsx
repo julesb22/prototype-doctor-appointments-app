@@ -1,8 +1,10 @@
 "use client"
 
 import { useState } from "react"
+import { Search } from "lucide-react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
+import { Input } from "@/components/ui/input"
 import { AppointmentBooking } from "@/components/appointment-booking"
 
 interface Doctor {
@@ -69,8 +71,15 @@ const mockDoctors: Doctor[] = [
   },
 ]
 
-export function DoctorList({ hospital }: { hospital: { id: string; name: string } }) {
+export function DoctorList({
+  hospital,
+  specialtyFilter = "",
+}: {
+  hospital: { id: string; name: string }
+  specialtyFilter?: string
+}) {
   const [selectedDoctor, setSelectedDoctor] = useState<Doctor | null>(null)
+  const [localSpecialtyFilter, setLocalSpecialtyFilter] = useState(specialtyFilter)
 
   if (selectedDoctor) {
     return (
@@ -89,14 +98,55 @@ export function DoctorList({ hospital }: { hospital: { id: string; name: string 
     )
   }
 
+  const filteredDoctors = localSpecialtyFilter
+    ? mockDoctors.filter((doctor) =>
+        doctor.specialty.toLowerCase().includes(localSpecialtyFilter.toLowerCase())
+      )
+    : mockDoctors
+
+  const uniqueSpecialties = Array.from(new Set(mockDoctors.map((doctor) => doctor.specialty)))
+
   return (
     <div>
       <div className="mb-6">
         <h3 className="text-balance text-2xl font-bold text-foreground">Available Doctors</h3>
         <p className="mt-1 text-pretty text-muted-foreground">Select a doctor to view available time slots</p>
+        <div className="mt-4 max-w-md">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              type="text"
+              placeholder="Search by specialty..."
+              value={localSpecialtyFilter}
+              onChange={(e) => setLocalSpecialtyFilter(e.target.value)}
+              className="pl-10"
+            />
+          </div>
+        </div>
+        {uniqueSpecialties.length > 0 && (
+          <div className="mt-3 flex flex-wrap gap-2">
+            {uniqueSpecialties.map((specialty) => (
+              <Badge
+                key={specialty}
+                variant={localSpecialtyFilter === specialty ? "default" : "outline"}
+                className="cursor-pointer"
+                onClick={() =>
+                  setLocalSpecialtyFilter(localSpecialtyFilter === specialty ? "" : specialty)
+                }
+              >
+                {specialty}
+              </Badge>
+            ))}
+          </div>
+        )}
       </div>
-      <div className="grid gap-6 md:grid-cols-2">
-        {mockDoctors.map((doctor) => (
+      {filteredDoctors.length === 0 ? (
+        <div className="py-12 text-center">
+          <p className="text-muted-foreground">No doctors found matching "{localSpecialtyFilter}"</p>
+        </div>
+      ) : (
+        <div className="grid gap-6 md:grid-cols-2">
+          {filteredDoctors.map((doctor) => (
           <Card
             key={doctor.id}
             className="cursor-pointer transition-all hover:border-primary hover:shadow-md"
@@ -149,8 +199,9 @@ export function DoctorList({ hospital }: { hospital: { id: string; name: string 
               </div>
             </CardContent>
           </Card>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
     </div>
   )
 }

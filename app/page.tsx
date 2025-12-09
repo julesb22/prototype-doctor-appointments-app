@@ -1,14 +1,26 @@
 "use client"
 
 import { useState } from "react"
+import { Sparkles, Search } from "lucide-react"
 import { HospitalList } from "@/components/hospital-list"
 import { SettingsDialog } from "@/components/settings-dialog"
+import { Input } from "@/components/ui/input"
 
 export default function Home() {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false)
+  const [specialtySearch, setSpecialtySearch] = useState("")
 
   return (
     <div className="min-h-screen bg-background">
+      {/* BLACKFRIDAY Banner */}
+      <div className="bg-gradient-to-r from-black via-gray-900 to-black text-white py-3 px-4 text-center relative overflow-hidden">
+        <div className="container mx-auto flex items-center justify-center gap-3 flex-wrap">
+          <Sparkles className="h-5 w-5 text-yellow-400 animate-pulse" />
+          <span className="text-xl font-bold tracking-wider uppercase">BLACKFRIDAY</span>
+          <span className="text-base font-bold bg-red-600 px-4 py-1.5 rounded-md shadow-lg animate-pulse">-50%</span>
+          <span className="text-sm font-medium">sur toutes les consultations</span>
+        </div>
+      </div>
       <header className="border-b bg-card">
         <div className="container mx-auto flex items-center justify-between px-4 py-4">
           <div className="flex items-center gap-2">
@@ -46,8 +58,20 @@ export default function Home() {
           <p className="mt-2 text-pretty text-muted-foreground">
             Select a hospital to view available doctors and book your appointment
           </p>
+          <div className="mt-6 max-w-md">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                type="text"
+                placeholder="Search by specialty (e.g., Cardiology, Neurology...)"
+                value={specialtySearch}
+                onChange={(e) => setSpecialtySearch(e.target.value)}
+                className="pl-10"
+              />
+            </div>
+          </div>
         </div>
-        <HospitalList />
+        <HospitalList specialtyFilter={specialtySearch} />
       </main>
       <SettingsDialog open={isSettingsOpen} onOpenChange={setIsSettingsOpen} />
     </div>
